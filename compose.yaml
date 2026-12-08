@@ -1,0 +1,30 @@
+services:
+  shopware:
+    image: dockware/shopware:6.7.16.2 # 使用する Shopware のバージョンを指定
+    container_name: shopware
+    ports:
+      - "8081:80" # ストアフロント / 管理画面
+      - "3316:3306" # MySQL (root/root)
+      - "2222:22" # SSH/SFTP (dockware/dockware)
+      - "15173:5173" # 管理画面の watcher
+      - "19998:9998" # ストアフロントの watcher
+      - "19999:9999"
+    volumes:
+      - "./:/var/www/html/custom/plugins/sw-free-shipping-notice"
+    environment:
+      - PHP_VERSION=8.4
+      - XDEBUG_ENABLED=0
+    # On its first boot Dockware chowns everything below /var/www/html to www-data (33:33),
+    # including the bind-mounted plugin. Wait until the entrypoint has finished
+    # (/var/www/container.launched) and give the files back to the host user,
+    # keeping them writable for www-data. `docker compose up -d` returns after this hook.
+    post_start:
+      - user: root
+        command:
+          - bash
+          - -c
+          - |
+            until [ -f /var/www/container.launched ]; do sleep 2; done
+            cd /var/www/html/custom/plugins/sw-free-shipping-notice
+            chown "$${HOST_UID:-1000}:33" .
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec chown -R "$${HOST_UID:-1000}:33" {} + -exec chmod -R g+w {} +
