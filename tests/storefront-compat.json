@@ -1,0 +1,26 @@
+{
+    "_comment": "Core storefront templates and blocks the plugin extends. Paths are relative to vendor/shopware/storefront/Resources/views. Checked by bin/check-storefront-compat.php.",
+    "checks": [
+        {
+            "name": "offcanvas-cart: overridden block component_offcanvas_cart_flashbags",
+            "usedBy": "views/storefront/component/checkout/offcanvas-cart.html.twig",
+            "path": "storefront/component/checkout/offcanvas-cart.html.twig",
+            "contains": ["{% block component_offcanvas_cart_flashbags %}"],
+            "warnOnDeprecated": ["{% block component_offcanvas_cart_flashbags %}"]
+        },
+        {
+            "name": "checkout/cart: overridden block page_checkout_cart_product_table",
+            "usedBy": "views/storefront/page/checkout/cart/index.html.twig",
+            "path": "storefront/page/checkout/cart/index.html.twig",
+            "contains": ["{% block page_checkout_cart_product_table %}"],
+            "warnOnDeprecated": ["{% block page_checkout_cart_product_table %}"]
+        },
+        {
+            "name": "checkout/confirm: overridden block page_checkout_confirm_product_table",
+            "usedBy": "views/storefront/page/checkout/confirm/index.html.twig",
+            "path": "storefront/page/checkout/confirm/index.html.twig",
+            "contains": ["{% block page_checkout_confirm_product_table %}"],
+            "warnOnDeprecated": ["{% block page_checkout_confirm_product_table %}"]
+        }
+    ]
+}

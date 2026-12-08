@@ -95,11 +95,48 @@ The plugin deliberately does not derive its threshold from Shopware's shipping p
 
 ## Development
 
-Run the unit tests from the Shopware project root:
+Run the tests inside the Shopware container from the plugin directory (the directory name depends on how the plugin is installed, e.g. `custom/plugins/sw-free-shipping-notice` in the Dockware setup of `compose.yaml`):
 
 ```bash
-vendor/bin/phpunit -c custom/plugins/YukiTFreeShippingNotice/phpunit.xml
+../../../vendor/bin/phpunit
 ```
+
+Or run them from the host with `make test`.
+
+## Compatibility Tests
+
+Automated checks to verify the plugin against a Shopware version. Requires Docker and `make`.
+
+```bash
+# Check a new Shopware release in a throw-away Dockware container (~4 min)
+make compat SW=6.7.17.0
+
+# Check every tag listed in .compat-versions
+make compat-all
+
+# Run the checks in the running development container (compose.yaml)
+make check            # all checks
+make test             # PHPUnit only (also: make phpstan / make deprecations / make storefront-check / make lifecycle)
+```
+
+| Step | What it detects |
+|---|---|
+| `lifecycle` | install / activate / uninstall / reinstall, container compilation, event subscriber registration |
+| `phpunit` | missing core services, broken DI wiring, storefront page loaders and page events, cart / delivery / shipping cost calculation, Twig template compilation and inheritance, snippet cleanup on uninstall |
+| `phpstan` | removed classes / methods / signature changes in the Shopware PHP API (`phpstan-baseline.neon` holds pre-existing findings) |
+| `deprecations` | usage of PHP APIs deprecated in that version (warning only) |
+| `storefront` | core storefront templates and blocks declared in `tests/storefront-compat.json` (`@deprecated` = warning) |
+
+When a Shopware update is released:
+
+1. Add the Dockware tag to `.compat-versions` and run `make compat SW=<tag>`.
+2. `FAIL` means the plugin breaks on that version; `WARN` means it still works but uses something that will be removed.
+3. If the result is compatible, widen `shopware/core` and `shopware/storefront` in `composer.json` if needed.
+
+Notes:
+
+- `make check` runs the plugin lifecycle in the development shop's database (`--keep-user-data` keeps the plugin configuration).
+- When the plugin starts extending another core storefront template or block, add it to `tests/storefront-compat.json`. Twig silently ignores blocks that no longer exist in core, so only this check detects a renamed block.
 
 ## License
 
